@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Biểu quyết số - Phường Hai Bà Trưng</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; background-color: #ffffff; margin: 0 auto; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #da251d; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { color: #da251d; margin: 0; font-size: 22px; text-transform: uppercase; }
+        .content-section { background-color: #f8f9fa; padding: 15px; border-left: 4px solid #0056b3; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; }
+        input[type="text"], input[type="tel"], textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .radio-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-item { display: flex; align-items: center; background: #f8f9fa; padding: 10px; border-radius: 4px; border: 1px solid #ddd; cursor: pointer; }
+        .btn-submit { background-color: #da251d; color: white; border: none; padding: 12px 20px; font-size: 16px; font-weight: bold; border-radius: 4px; width: 100%; cursor: pointer; }
+        .btn-submit:disabled { background-color: #ccc; cursor: not-allowed; }
+        #result-box { display: none; margin-top: 25px; padding: 20px; background-color: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 4px; text-align: center; }
+        .success-icon { color: #2e7d32; font-size: 40px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>UBND PHƯỜNG HAI BÀ TRƯNG</h2>
+        <p>Hệ thống thu thập ý kiến & Biểu quyết số (Mô hình Sandbox)</p>
+    </div>
+
+    <div class="content-section">
+        <strong>Nội dung:</strong> Xin ý kiến người dân....test.<br>
+        <strong>Tài liệu đính kèm:</strong> <a href="https://drive.google.com/file/d/1ErmQqxllgkGWDctPCe7YzsVmttg6zvi4/view?usp=sharing" style="color: #0056b3;">📄 Xem dự thảo</a>
+    </div>
+
+    <form id="votingForm">
+        <div class="form-group">
+            <label>1. Họ và tên chủ hộ (hoặc người đại diện): *</label>
+            <input type="text" name="fullname" id="fullname" placeholder="Nhập họ và tên..." required>
+        </div>
+
+        <div class="form-group">
+            <label>2. Số điện thoại (dùng để nhận mã OTP định danh): *</label>
+            <input type="tel" name="phone" placeholder="Nhập số điện thoại..." required>
+        </div>
+
+        <div class="form-group">
+            <label>3. Ý kiến biểu quyết của gia đình: *</label>
+            <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="vote_option" value="Đồng ý" required> Đồng ý</label>
+                <label class="radio-item"><input type="radio" name="vote_option" value="Không đồng ý"> Không đồng ý</label>
+                <label class="radio-item"><input type="radio" name="vote_option" value="Ý kiến khác"> Có ý kiến khác</label>
+            </div>
+        </div>
+
+        <div class="form-group" id="otherOpinionBox" style="display:none;">
+            <label>Chi tiết ý kiến khác:</label>
+            <textarea name="otherText" rows="3" placeholder="Nhập ý kiến..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">GỬI BIỂU QUYẾT SỐ</button>
+    </form>
+
+    <div id="result-box">
+        <div class="success-icon">✔️</div>
+        <h3 style="color: #2e7d32;">Biểu quyết thành công!</h3>
+        <p>Hệ thống đã ghi nhận ý kiến từ công dân: <strong id="res-name"></strong>.</p>
+        <p>Dữ liệu đã được tự động chuyển về máy chủ quản lý của UBND Phường.</p>
+    </div>
+</div>
+
+<script>
+    // Xử lý hiện khung nhập ý kiến khác
+    document.querySelectorAll('input[name="vote_option"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.getElementById('otherOpinionBox').style.display = this.value === 'Ý kiến khác' ? 'block' : 'none';
+        });
+    });
+
+    // Xử lý gửi dữ liệu về Google Sheets
+    document.getElementById('votingForm').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerText = 'ĐANG GỬI DỮ LIỆU...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(this);
+        
+        // THAY ĐƯỜNG LINK CỦA BẠN VÀO DÒNG BÊN DƯỚI
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzfbmXIEnIgU5sunV4-a2RRNxzZ3d-fesAFHbyYC71hz4Lw_KR_m0lfprbvkCkRxs4y/exec';
+
+        fetch(scriptURL, { method: 'POST', body: formData, mode: 'no-cors' })
+            .then(response => {
+                document.getElementById('votingForm').style.display = 'none';
+                document.getElementById('result-box').style.display = 'block';
+                document.getElementById('res-name').innerText = formData.get('fullname');
+            })
+            .catch(error => {
+                alert('Lỗi mạng, vui lòng thử lại!');
+                submitBtn.innerText = 'GỬI BIỂU QUYẾT SỐ';
+                submitBtn.disabled = false;
+            });
+    });
+</script>
+
+</body>
+</html>
